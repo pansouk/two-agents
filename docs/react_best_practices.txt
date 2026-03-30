@@ -1,0 +1,200 @@
+REACT BEST PRACTICES GUIDE
+===========================
+
+Version: 2026 Edition
+Applies To: React 18+, TypeScript, Next.js 14+
+
+COMPONENT DESIGN
+----------------
+
+1. Single Responsibility Principle
+   - Each component should do one thing and do it well
+   - If a component exceeds ~150 lines, consider splitting it
+   - Separate data-fetching logic from presentation logic
+
+   BAD:
+     function UserDashboard() {
+       const [users, setUsers] = useState([])
+       // 200 lines of mixed fetching, filtering, and rendering
+     }
+
+   GOOD:
+     function UserDashboard() {
+       const { users, isLoading } = useUsers()
+       return <UserList users={users} isLoading={isLoading} />
+     }
+
+2. Prefer Composition Over Inheritance
+   - Use props, children, and render props instead of class inheritance
+   - Build small, reusable components and compose them together
+
+3. Naming Conventions
+   - Components: PascalCase (e.g., ProductCard, CheckoutForm)
+   - Hooks: camelCase prefixed with "use" (e.g., useCart, useAuthState)
+   - Event handlers: prefix with "handle" (e.g., handleSubmit, handleClick)
+   - Boolean props: prefix with "is", "has", or "should" (e.g., isLoading, hasError)
+
+STATE MANAGEMENT
+----------------
+
+4. Colocate State as Close to Usage as Possible
+   - Don't lift state higher than necessary
+   - Only move state up when sibling components need to share it
+
+5. Use the Right Tool for the Right State
+   - Local UI state: useState or useReducer
+   - Server/async state: TanStack Query (React Query) or SWR
+   - Global client state: Zustand or Jotai (avoid Redux for most apps)
+   - Form state: React Hook Form
+
+6. Avoid Derived State
+   - Don't store values in state that can be calculated from existing state/props
+
+   BAD:
+     const [fullName, setFullName] = useState(`${firstName} ${lastName}`)
+
+   GOOD:
+     const fullName = `${firstName} ${lastName}` // compute during render
+
+HOOKS
+-----
+
+7. Rules of Hooks
+   - Only call hooks at the top level (never inside loops, conditions, or nested functions)
+   - Only call hooks from React function components or custom hooks
+
+8. Custom Hooks for Reusable Logic
+   - Extract stateful logic shared across components into custom hooks
+   - Custom hooks should have a single, clear purpose
+
+   Example:
+     function useLocalStorage<T>(key: string, initialValue: T) {
+       const [storedValue, setStoredValue] = useState<T>(() => {
+         const item = window.localStorage.getItem(key)
+         return item ? JSON.parse(item) : initialValue
+       })
+       // ...
+     }
+
+9. useEffect Best Practices
+   - Always specify all dependencies in the dependency array
+   - Return a cleanup function when subscribing to events or timers
+   - Prefer useLayoutEffect only when measuring DOM before paint
+   - Consider using libraries (React Query, SWR) to avoid manual effect-based fetching
+
+PERFORMANCE
+-----------
+
+10. Memoization — Use Sparingly
+    - React.memo: wrap components that re-render with same props frequently
+    - useMemo: memoize expensive calculations, not simple values
+    - useCallback: stabilize function references passed to memoized children
+    - Over-memoization adds complexity without benefit — profile first
+
+11. Code Splitting
+    - Use React.lazy() and Suspense for route-level code splitting
+    - Lazy-load large third-party libraries (e.g., chart libraries, rich text editors)
+
+    Example:
+      const ProductChart = React.lazy(() => import('./ProductChart'))
+
+12. List Rendering
+    - Always provide stable, unique keys (never use array index for dynamic lists)
+    - Virtualize long lists with react-window or TanStack Virtual
+
+13. Avoid Anonymous Functions in JSX for Hot Paths
+    - Define handlers outside JSX when the component renders frequently
+
+TYPESCRIPT INTEGRATION
+-----------------------
+
+14. Type Props Explicitly
+    - Define prop interfaces for all components
+    - Use React.FC sparingly — prefer explicit return types
+
+    Example:
+      interface ButtonProps {
+        label: string
+        onClick: () => void
+        variant?: 'primary' | 'secondary' | 'danger'
+        isDisabled?: boolean
+      }
+
+      function Button({ label, onClick, variant = 'primary', isDisabled = false }: ButtonProps) { ... }
+
+15. Type Event Handlers
+    - Use React.ChangeEvent<HTMLInputElement>, React.FormEvent<HTMLFormElement>, etc.
+
+16. Avoid "any" — Use "unknown" or Proper Generics
+    - unknown forces type narrowing; any bypasses the type system entirely
+
+TESTING
+-------
+
+17. Testing Pyramid
+    - Unit tests: individual hooks and utility functions (Vitest / Jest)
+    - Component tests: render and interaction (React Testing Library)
+    - E2E tests: critical user flows (Playwright or Cypress)
+
+18. React Testing Library Principles
+    - Query by role, label, or text — not by class name or test ID
+    - Test behavior, not implementation details
+    - Prefer userEvent over fireEvent for realistic interactions
+
+    Example:
+      test('submits the login form', async () => {
+        render(<LoginForm onSubmit={mockSubmit} />)
+        await userEvent.type(screen.getByLabelText('Email'), 'user@example.com')
+        await userEvent.type(screen.getByLabelText('Password'), 'secret')
+        await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+        expect(mockSubmit).toHaveBeenCalledWith({ email: 'user@example.com', password: 'secret' })
+      })
+
+FILE & FOLDER STRUCTURE
+------------------------
+
+19. Feature-Based Organization (preferred over type-based)
+
+    src/
+      features/
+        auth/
+          components/
+          hooks/
+          api/
+          index.ts        <- public API for the feature
+        cart/
+        products/
+      shared/
+        components/       <- truly reusable UI primitives
+        hooks/
+        utils/
+      pages/ (or app/ for Next.js)
+
+20. Barrel Exports
+    - Use index.ts to define the public API of a feature module
+    - Avoid deep internal imports from outside the feature boundary
+
+ACCESSIBILITY
+-------------
+
+21. Semantic HTML First
+    - Use <button> for actions, <a> for navigation, headings in order
+    - Don't put click handlers on <div> elements
+
+22. ARIA Attributes
+    - Use aria-label, aria-describedby, and aria-live for dynamic content
+    - Test with a screen reader (VoiceOver, NVDA) before shipping
+
+23. Focus Management
+    - Trap focus inside modals and drawers
+    - Return focus to the trigger element when a modal closes
+    - Ensure all interactive elements are keyboard-accessible
+
+COMMON PITFALLS TO AVOID
+--------------------------
+- Mutating state directly (always return new objects/arrays)
+- Storing server data in local state when React Query handles it
+- Prop drilling more than 2-3 levels deep (use context or state manager)
+- Fetching data in useEffect without abort/cleanup on unmount
+- Using array index as key in lists that can reorder or filter
+- Importing from deep internal paths of UI libraries (use public APIs)

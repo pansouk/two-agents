@@ -1,0 +1,105 @@
+PROJECT REQUIREMENTS: E-Commerce Platform Redesign
+=====================================================
+
+Project Name: ShopFlow v2.0
+Client: RetailCorp Inc.
+Date: 2026-03-20
+Version: 1.0
+
+OVERVIEW
+--------
+Redesign and rebuild the existing e-commerce platform to improve performance,
+scalability, and user experience. The new platform must support 10x the current
+user load and reduce checkout abandonment by at least 30%.
+
+FUNCTIONAL REQUIREMENTS
+------------------------
+
+1. User Authentication & Authorization
+   - Implement OAuth 2.0 with support for Google, GitHub, and Apple sign-in
+   - Role-based access control (admin, seller, buyer, guest)
+   - Two-factor authentication (2FA) for seller and admin accounts
+   - Session management with configurable token expiry
+
+2. Product Catalog
+   - Support for up to 1 million SKUs
+   - Real-time inventory tracking across multiple warehouses
+   - Product variants (size, color, material) with individual pricing
+   - AI-powered product recommendations based on browsing history
+   - Bulk product import via CSV and API
+
+3. Shopping Cart & Checkout
+   - Persistent cart across devices (logged-in users)
+   - Guest checkout with email capture
+   - One-click checkout for returning customers
+   - Support for multiple payment methods: credit card, PayPal, Stripe, Apple Pay
+   - Promo code and discount system
+   - Real-time shipping rate calculation from FedEx, UPS, USPS APIs
+
+4. Order Management
+   - Real-time order status updates via email and SMS
+   - Order tracking with carrier integration
+   - Returns and refunds workflow
+   - Order history with re-order functionality
+
+5. Seller Dashboard
+   - Analytics: sales, revenue, conversion rates, traffic sources
+   - Inventory management with low-stock alerts
+   - Payout management with bank transfer integration
+   - Review and rating management
+
+6. Search & Discovery
+   - Full-text search with Elasticsearch
+   - Faceted filtering (price, brand, rating, availability)
+   - Autocomplete with typo tolerance
+   - Search result ranking based on relevance, popularity, and seller tier
+
+NON-FUNCTIONAL REQUIREMENTS
+-----------------------------
+
+Performance
+   - Page load time < 2 seconds on 3G connection
+   - API response time < 200ms for 95th percentile
+   - Support 50,000 concurrent users at peak
+   - 99.9% uptime SLA
+
+Security
+   - PCI-DSS compliance for payment processing
+   - GDPR and CCPA compliance for data privacy
+   - OWASP Top 10 vulnerabilities must be addressed
+   - All data encrypted at rest and in transit (TLS 1.3)
+   - Regular penetration testing (quarterly)
+
+Scalability
+   - Horizontal scaling via Kubernetes
+   - Auto-scaling based on traffic load
+   - Multi-region deployment (US-East, US-West, EU-West)
+   - CDN integration for static assets
+
+Accessibility
+   - WCAG 2.1 AA compliance
+   - Screen reader compatibility
+   - Keyboard navigation support
+   - Minimum contrast ratio 4.5:1
+
+TECHNICAL STACK REQUIREMENTS
+------------------------------
+- Frontend: React 18+ with TypeScript
+- Backend: Node.js / Python microservices
+- Database: PostgreSQL (primary), Redis (cache), Elasticsearch (search)
+- Infrastructure: AWS (EKS, RDS, ElastiCache, CloudFront)
+- CI/CD: GitHub Actions with automated testing gates
+
+CONSTRAINTS
+-----------
+- Budget: $450,000
+- Timeline: 9 months (MVP in 5 months)
+- Team: 3 frontend devs, 3 backend devs, 1 DevOps, 1 QA, 1 PM
+- Must integrate with existing ERP system (SAP)
+- Legacy data migration from MySQL 5.7 to PostgreSQL 15
+
+OPEN QUESTIONS
+--------------
+1. Should the mobile app (iOS/Android) be in scope for v2.0 or a separate project?
+2. What is the retention policy for user behavioral data used in recommendations?
+3. Is a white-label version of the platform a requirement for Q4?
